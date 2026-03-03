@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TransitGo — Fare Matrix</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Times New Roman', Times, serif; }
+        :root { --primary: #b87c4b; --primary-dk: #8b5e3c; --dark: #1e1713; --card-bg: rgba(184,124,75,0.12); --glass: rgba(255,255,255,0.06); --border: rgba(184,124,75,0.35); --text: #f2e5d5; --muted: #c9b6a2; }
+        body { background-color: var(--dark); color: var(--text); background-image: repeating-linear-gradient(45deg, rgba(184,124,75,0.03) 0px, rgba(184,124,75,0.03) 1px, transparent 1px, transparent 60px); }
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 16px 50px; background: rgba(20,15,12,0.98); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 999; backdrop-filter: blur(14px); }
+        .logo { font-size: 1.8rem; font-weight: bold; letter-spacing: 2px; color: var(--primary); font-style: italic; text-transform: uppercase; }
+        .logo span { color: var(--text); }
+        .nav-links { list-style: none; display: flex; gap: 30px; }
+        .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.95rem; letter-spacing: 1px; transition: color 0.25s; font-style: italic; }
+        .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+        .nav-buttons { display: flex; gap: 12px; align-items: center; }
+        .nav-buttons .book { background: var(--primary); padding: 8px 18px; border-radius: 4px; text-decoration: none; color: #1e1713; font-weight: bold; }
+        .nav-buttons .book:hover { background: var(--primary-dk); color: white; }
+        .create-btn { background: transparent; border: 1px solid var(--primary); padding: 8px 18px; border-radius: 4px; text-decoration: none; color: var(--primary); font-weight: bold; }
+        .create-btn:hover { background: var(--primary); color: #1e1713; }
+        .content { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        .matrix-card { background: var(--card-bg); backdrop-filter: blur(18px); border-radius: 18px; padding: 40px; border: 1px solid var(--border); animation: fadeUp 0.7s ease; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        h1 { color: var(--primary); font-size: 2.5rem; font-style: italic; margin-bottom: 10px; }
+        .subtitle { color: var(--muted); margin-bottom: 30px; }
+        .fare-calculator { background: rgba(70,50,35,0.5); border-radius: 12px; padding: 25px; margin-bottom: 40px; border: 1px solid var(--border); }
+        .form-select, .form-control { background: rgba(60,45,35,0.8); border: 1px solid var(--border); color: var(--text); }
+        .form-select:focus, .form-control:focus { background: #3f2e22; border-color: var(--primary); box-shadow: 0 0 0 0.2rem rgba(184,124,75,0.3); }
+        .btn-calc { background: var(--primary); color: #1e1713; font-weight: bold; border: none; padding: 12px 30px; border-radius: 40px; }
+        .btn-calc:hover { background: var(--primary-dk); color: white; }
+        .result-box { background: rgba(100,70,45,0.3); border-radius: 10px; padding: 20px; margin-top: 20px; border: 1px solid var(--border); }
+        table { color: var(--text); }
+        table thead { background: var(--primary-dk); color: white; }
+        table td, table th { border-color: var(--border); }
+        .discount-badge { background: #4a6b4a; color: #d4edda; padding: 3px 10px; border-radius: 20px; font-size: 0.8rem; }
+        footer { text-align: center; padding: 18px; background: rgba(20,15,12,0.98); border-top: 1px solid var(--border); color: var(--muted); font-style: italic; margin-top: 40px; }
+        footer a { color: var(--primary); text-decoration: none; }
+        @media (max-width: 700px) { .navbar { padding: 14px 20px; } .nav-links { display: none; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">Transit<span>Go</span></div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="fare-matrix.html" class="active">Fare Matrix</a></li>
+            <li><a href="schedule.html">Schedule</a></li>
+            <li><a href="help.html">Help</a></li>
+        </ul>
+        <div class="nav-buttons">
+            <a href="book.html" class="book">Book Now</a>
+            <a href="register.html" class="create-btn">Create Account</a>
+        </div>
+    </nav>
+
+    <div class="content">
+        <div class="matrix-card">
+            <h1>Fare Matrix & Calculator</h1>
+            <p class="subtitle">MRT-3 Line · North Avenue to Taft Avenue · Base Fare ₱50 (first 2km) · ₱10/km thereafter</p>
+            <div class="fare-calculator">
+                <h3 class="mb-4" style="color: var(--primary);"><i class="fas fa-calculator"></i> Quick Fare Calculator</h3>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <label class="form-label">From Station</label>
+                        <select class="form-select" id="fromStation">
+                            <option value="0">North Avenue</option>
+                            <option value="1">Quezon Avenue</option>
+                            <option value="2">Kamuning</option>
+                            <option value="3">Araneta-Cubao</option>
+                            <option value="4">Santolan</option>
+                            <option value="5">Ortigas</option>
+                            <option value="6">Shaw Boulevard</option>
+                            <option value="7">Boni</option>
+                            <option value="8">Guadalupe</option>
+                            <option value="9">Buendia</option>
+                            <option value="10">Ayala</option>
+                            <option value="11">Magallanes</option>
+                            <option value="12">Taft Avenue</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">To Station</label>
+                        <select class="form-select" id="toStation">
+                            <option value="12">Taft Avenue</option>
+                            <option value="11">Magallanes</option>
+                            <option value="10">Ayala</option>
+                            <option value="9">Buendia</option>
+                            <option value="8">Guadalupe</option>
+                            <option value="7">Boni</option>
+                            <option value="6">Shaw Boulevard</option>
+                            <option value="5">Ortigas</option>
+                            <option value="4">Santolan</option>
+                            <option value="3">Araneta-Cubao</option>
+                            <option value="2">Kamuning</option>
+                            <option value="1">Quezon Avenue</option>
+                            <option value="0">North Avenue</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Passenger Type</label>
+                        <select class="form-select" id="passengerTypeCalc">
+                            <option value="regular">Regular</option>
+                            <option value="discount">Senior/PWD/Student (20% off)</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-calc mt-4" onclick="calculateExactFare()"><i class="fas fa-calculator"></i> Calculate Fare</button>
+                <div id="calcResult" class="result-box" style="display: none;">
+                    <h5 style="color: var(--primary);">Fare Breakdown</h5>
+                    <p id="distanceInfo"></p>
+                    <p id="fareInfo"></p>
+                    <p id="discountInfo"></p>
+                    <p id="totalFare" style="font-size: 1.3rem; color: var(--primary);"></p>
+                </div>
+            </div>
+            <h3 class="mb-3 mt-5"><i class="fas fa-table"></i> Complete Fare Matrix (Regular/Discounted)</h3>
+            <div class="table-responsive">
+                <table class="table table-dark table-hover">
+                    <thead>
+                        <tr>
+                            <th>Distance (km)</th>
+                            <th>Base Fare</th>
+                            <th>Additional km</th>
+                            <th>Regular Fare</th>
+                            <th>Discounted (20%)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fareMatrixBody"></tbody>
+                </table>
+            </div>
+            <p class="mt-3 text-muted"><i class="fas fa-info-circle"></i> Discounted fare applies to Senior Citizens, PWDs, and Students with valid ID.</p>
+        </div>
+    </div>
+
+    <footer>
+        Cascalla & Villarica| Grade 9 - ICT &copy;2026 &nbsp;|&nbsp;
+        Reference: <a href="https://www.w3schools.com/js/" target="_blank">W3Schools JavaScript</a>
+    </footer>
+
+    <script>
+        const baseFare = 50;
+        const baseKM = 2;
+        const perKMrate = 10;
+        function buildMatrix() {
+            let tbody = document.getElementById('fareMatrixBody');
+            tbody.innerHTML = '';
+            for (let km = 1; km <= 15; km++) {
+                let extra = Math.max(0, km - baseKM);
+                let regular = baseFare + (extra * perKMrate);
+                let discounted = regular * 0.8;
+                tbody.innerHTML += `<tr>
+                    <td>${km} km</td>
+                    <td>₱50 (first 2km)</td>
+                    <td>${extra} km × ₱10</td>
+                    <td>₱${regular}</td>
+                    <td>₱${discounted.toFixed(2)}</td>
+                </tr>`;
+            }
+        }
+        function calculateExactFare() {
+            let from = parseInt(document.getElementById('fromStation').value);
+            let to = parseInt(document.getElementById('toStation').value);
+            let type = document.getElementById('passengerTypeCalc').value;
+            let stationsDiff = Math.abs(from - to);
+            let distance = stationsDiff * 0.8;
+            if (distance < 0.5) distance = 0.5;
+            let extraKM = Math.max(0, distance - baseKM);
+            let regularFare = baseFare + (extraKM * perKMrate);
+            let finalFare = type === 'discount' ? regularFare * 0.8 : regularFare;
+            document.getElementById('calcResult').style.display = 'block';
+            document.getElementById('distanceInfo').innerHTML = `<i class="fas fa-route"></i> Distance: <strong>${distance.toFixed(1)} km</strong>`;
+            document.getElementById('fareInfo').innerHTML = `<i class="fas fa-peso-sign"></i> Base: ₱50 + (${extraKM.toFixed(1)} km × ₱10) = ₱${regularFare.toFixed(2)}`;
+            document.getElementById('discountInfo').innerHTML = type === 'discount' ? '✅ 20% discount applied' : '❌ No discount';
+            document.getElementById('totalFare').innerHTML = `Total Fare: <strong>₱${finalFare.toFixed(2)}</strong>`;
+        }
+        window.onload = buildMatrix;
+    </script>
+</body>
+</html>

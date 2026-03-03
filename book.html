@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TransitGo — Book a Ride</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Times New Roman', Times, serif; }
+        :root { --primary: #b87c4b; --primary-dk: #8b5e3c; --dark: #1e1713; --card-bg: rgba(184,124,75,0.12); --border: rgba(184,124,75,0.35); --text: #f2e5d5; --muted: #c9b6a2; }
+        body { background-color: var(--dark); color: var(--text); background-image: repeating-linear-gradient(45deg, rgba(184,124,75,0.03) 0px, rgba(184,124,75,0.03) 1px, transparent 1px, transparent 60px); }
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 16px 50px; background: rgba(20,15,12,0.98); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 999; backdrop-filter: blur(14px); }
+        .logo { font-size: 1.8rem; font-weight: bold; letter-spacing: 2px; color: var(--primary); font-style: italic; text-transform: uppercase; }
+        .logo span { color: var(--text); }
+        .nav-links { list-style: none; display: flex; gap: 30px; }
+        .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.95rem; letter-spacing: 1px; transition: color 0.25s; font-style: italic; }
+        .nav-links a:hover { color: var(--primary); }
+        .nav-buttons { display: flex; gap: 12px; align-items: center; }
+        .nav-buttons .book { background: var(--primary); padding: 8px 18px; border-radius: 4px; text-decoration: none; color: #1e1713; font-weight: bold; }
+        .nav-buttons .create-btn { background: transparent; border: 1px solid var(--primary); padding: 8px 18px; border-radius: 4px; text-decoration: none; color: var(--primary); font-weight: bold; }
+        .content { max-width: 800px; margin: 40px auto; padding: 20px; }
+        .booking-card { background: var(--card-bg); backdrop-filter: blur(18px); border-radius: 18px; padding: 40px; border: 1px solid var(--border); animation: fadeUp 0.7s ease; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .form-control, .form-select { background: rgba(60,45,35,0.8); border: 1px solid var(--border); color: var(--text); }
+        .form-control:focus, .form-select:focus { background: #3f2e22; border-color: var(--primary); box-shadow: 0 0 0 0.2rem rgba(184,124,75,0.3); }
+        .btn-book { background: var(--primary); color: #1e1713; font-weight: bold; width: 100%; padding: 12px; border: none; border-radius: 40px; }
+        .btn-book:hover { background: var(--primary-dk); color: white; }
+        .fare-preview { background: rgba(100,70,45,0.3); border-radius: 10px; padding: 20px; margin-top: 20px; border: 1px solid var(--border); }
+        footer { text-align: center; padding: 18px; background: rgba(20,15,12,0.98); border-top: 1px solid var(--border); color: var(--muted); margin-top: 40px; }
+        @media (max-width: 700px) { .navbar { padding: 14px 20px; } .nav-links { display: none; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">Transit<span>Go</span></div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="fare-matrix.html">Fare Matrix</a></li>
+            <li><a href="schedule.html">Schedule</a></li>
+            <li><a href="help.html">Help</a></li>
+        </ul>
+        <div class="nav-buttons">
+            <a href="book.html" class="book">Book Now</a>
+            <a href="register.html" class="create-btn">Create Account</a>
+        </div>
+    </nav>
+
+    <div class="content">
+        <div class="booking-card">
+            <h1 class="mb-4" style="color: var(--primary);"><i class="fas fa-motorcycle"></i> Book Your Ride</h1>
+            <form id="bookingForm" onsubmit="handleBooking(event)">
+                <div class="mb-3">
+                    <label class="form-label">Pickup Station</label>
+                    <select class="form-select" id="pickup" required>
+                        <option value="">Select pickup</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Drop-off Station</label>
+                    <select class="form-select" id="dropoff" required>
+                        <option value="">Select destination</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Passenger Type</label>
+                    <select class="form-select" id="passengerBook" onchange="previewFare()">
+                        <option value="regular">Regular</option>
+                        <option value="discount">Senior/PWD/Student (20% off)</option>
+                    </select>
+                </div>
+                <div class="fare-preview" id="farePreview">
+                    <p class="mb-1">Distance: <span id="previewDist">-</span></p>
+                    <p class="mb-1">Estimated Fare: <span id="previewFare">-</span></p>
+                </div>
+                <button type="submit" class="btn btn-book mt-4">Confirm Booking</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        Cascalla & Villarica | Grade 9 - ICT &copy;2026 &nbsp;|&nbsp;
+        Reference: <a href="https://www.w3schools.com/js/" target="_blank">W3Schools JavaScript</a>
+    </footer>
+
+    <script>
+        const stations = [
+            "North Avenue", "Quezon Avenue", "Kamuning", "Araneta-Cubao", "Santolan",
+            "Ortigas", "Shaw Boulevard", "Boni", "Guadalupe", "Buendia",
+            "Ayala", "Magallanes", "Taft Avenue"
+        ];
+        let pickupHTML = '<option value="">Select pickup</option>';
+        let dropoffHTML = '<option value="">Select destination</option>';
+        stations.forEach((station, index) => {
+            pickupHTML += `<option value="${index}">${station}</option>`;
+            dropoffHTML += `<option value="${index}">${station}</option>`;
+        });
+        document.getElementById('pickup').innerHTML = pickupHTML;
+        document.getElementById('dropoff').innerHTML = dropoffHTML;
+        function previewFare() {
+            let pickup = document.getElementById('pickup').value;
+            let dropoff = document.getElementById('dropoff').value;
+            let type = document.getElementById('passengerBook').value;
+            if (pickup && dropoff && pickup !== dropoff) {
+                let diff = Math.abs(parseInt(pickup) - parseInt(dropoff));
+                let distance = diff * 0.8;
+                let extra = Math.max(0, distance - 2);
+                let fare = 50 + (extra * 10);
+                if (type === 'discount') fare *= 0.8;
+                document.getElementById('previewDist').innerText = distance.toFixed(1) + ' km';
+                document.getElementById('previewFare').innerText = '₱' + fare.toFixed(2);
+            } else {
+                document.getElementById('previewDist').innerText = '-';
+                document.getElementById('previewFare').innerText = '-';
+            }
+        }
+        function handleBooking(event) {
+            event.preventDefault();
+            alert('Booking confirmed! Thank you for choosing TransitGo.');
+            window.location.href = 'index.html';
+        }
+        document.getElementById('pickup').addEventListener('change', previewFare);
+        document.getElementById('dropoff').addEventListener('change', previewFare);
+    </script>
+</body>
+</html>
